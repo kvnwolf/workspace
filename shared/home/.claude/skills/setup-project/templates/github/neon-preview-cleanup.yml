@@ -1,0 +1,43 @@
+# Deletes a pull request's Neon preview branch when the PR closes (merged or not),
+# instead of waiting for Vercel to delete the deployment (which can take months and
+# keeps a copy of production, accounts included, alive the whole time).
+#
+# The Vercel-Neon integration names the branch `preview/<git-branch>`.
+#
+# Needs, in the repo's Settings > Secrets and variables > Actions:
+#   - secret   NEON_API_KEY     a Neon API key that can delete branches on the project
+#   - variable NEON_PROJECT_ID  the Neon project id (the same value as Vercel's NEON_PROJECT_ID)
+
+name: Neon preview cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete-preview-branch:
+    # A fork PR never gets the secret, and Vercel never branches the database for it.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BRANCH: preview/${{ github.event.pull_request.head.ref }}
+    steps:
+      # Plain API calls rather than a third-party action, so the API key never reaches
+      # code outside this file. Only a branch named exactly `preview/<head-branch>` is
+      # deleted. A PR that never got a preview (docs-only, closed before the first
+      # deploy) finds no branch and closes green.
+      - name: Delete the preview branch
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches"
+          id=$(curl -fsS -G -H "Authorization: Bearer $NEON_API_KEY" \
+            --data-urlencode "search=$BRANCH" "$api" \
+            | jq -r --arg name "$BRANCH" '.branches[] | select(.name == $name) | .id')
+          if [ -z "$id" ]; then echo "no Neon branch named $BRANCH"; exit 0; fi
+          curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/$id" >/dev/null
+          echo "deleted $BRANCH ($id)"

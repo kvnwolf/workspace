@@ -169,6 +169,13 @@ All Claude commands follow the pattern `cl[c|r][s][d]` where:
 - Enabled integrations: Dobby, Linear, Neon, Vercel, security guidance, Ponytail, and rust-analyzer LSP
 - Co-authored-by: Disabled
 
+**Global skills** (`shared/home/.claude/skills/`, available in every folder):
+
+| Skill | What it does |
+|-------|--------------|
+| `/setup-project` | Sets up a new or existing repo for the [harness](https://github.com/kvnwolf/harness): framework scaffold, the `kvnwolf` plugin, `AGENTS.md`, `DESIGN.md`, CI, Neon worktree and preview wiring, GitHub labels and roadmap, then a checklist that must be green. Idempotent; templates live next to it. |
+| `/disk-cleanup` | Finds what fills the disk (Xcode, simulators, OrbStack, plugin caches, worktrees, game engines) and deletes what you pick. |
+
 **OpenAI via claude-code-proxy:**
 
 After installing the Brewfile on a new computer, authenticate once with a ChatGPT Plus or Pro account:

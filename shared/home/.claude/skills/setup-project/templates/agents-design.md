@@ -1,0 +1,1 @@
+- **Design:** read `DESIGN.md` before any visual work, and update it in the same change whenever a visual decision is made.
