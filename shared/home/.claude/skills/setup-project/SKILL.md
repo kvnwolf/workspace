@@ -35,7 +35,7 @@ The framework is generated in a temp folder and copied over what the repo has, w
 bash "${CLAUDE_SKILL_DIR}/project.sh" overlay <dir> --name "<Name>" --description "<one line>" [--monorepo] [--ui] [--neon] [--env-file <path of the env file the app reads>]
 ```
 
-It adds the `check`/`fix`/`test`/`dev` scripts the plugin relies on, `.gitignore` lines, `.worktreeinclude`, `.claude/settings.json` with the `harness` marketplace and the `kvnwolf` plugin (and removes project copies of the plugin's hooks and skills), `ci.yml`, `neon-preview-cleanup.yml` with `--neon`, `AGENTS.md` and `DESIGN.md` from the templates. Read its output: every line says what it added or kept.
+It adds the `check`/`fix`/`test` scripts the plugin relies on, `.gitignore` lines, `.worktreeinclude`, `.claude/settings.json` with the `harness` marketplace and the `kvnwolf` plugin (and removes project copies of the plugin's hooks and skills), `ci.yml`, `neon-preview-cleanup.yml` with `--neon`, `AGENTS.md` and `DESIGN.md` from the templates. Read its output: every line says what it added or kept.
 
 A repo migrating to the plugin may have project-specific content inside the old `.claude/skills/work/` (extra steps, scripts). Before overlay removes it, move what is specific to this repo into `docs/agents/work.md` (headings named after `/kvnwolf:work`'s steps) and scripts next to the doc that uses them.
 

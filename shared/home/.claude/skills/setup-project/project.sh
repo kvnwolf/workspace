@@ -83,7 +83,10 @@ EOF
       json_edit "$tmp/app/package.json" '.scripts.dev = "bun --hot src/server.ts" | del(.module)'
       ;;
     next) (cd "$tmp" && bunx create-next-app@latest app --ts --app --use-bun --skip-install --disable-git --yes >/dev/null) ;;
-    expo) (cd "$tmp" && bunx create-expo-app@latest app --yes --no-install >/dev/null) ;;
+    expo)
+      (cd "$tmp" && bunx create-expo-app@latest app --yes --no-install >/dev/null)
+      json_edit "$tmp/app/package.json" '.scripts.dev //= "expo start"'
+      ;;
     *) echo "--stack must be bun, next or expo" >&2; exit 2 ;;
   esac
   # One AGENTS.md per repo, written by overlay; a generator's own agent files would compete.
@@ -106,16 +109,18 @@ overlay() {
 
   # package.json: the contract every repo exposes (check, fix, test, dev). Existing
   # scripts win; only missing ones are added.
-  [ -f "$dir/package.json" ] || echo '{}' >"$dir/package.json"
+  # `dev` only for a monorepo root this run creates: an app brings its own from scaffold.
+  local fresh=""
+  [ -f "$dir/package.json" ] || { echo '{}' >"$dir/package.json"; fresh=1; }
   json_edit "$dir/package.json" '
     .name //= $name | .private //= true | .type //= "module"
     | if $mono == "1" then .workspaces //= ["apps/*", "packages/*"] else . end
     | .scripts.check //= "bun lint --no-script && bun fmt --check --no-script && bun check --no-script"
     | .scripts.fix //= "bun lint --fix --no-script && bun fmt --no-script"
     | .scripts.test //= "bun test"
-    | .scripts.dev //= (if $mono == "1" then "bun run --filter \u0027*\u0027 dev" else "bun --hot src/server.ts" end)' \
-    --arg name "$(tr '[:upper:] ' '[:lower:]-' <<<"$name")" --arg mono "$monorepo"
-  say "package.json has check, fix, test and dev"
+    | if $mono == "1" and $fresh == "1" then .scripts.dev //= "bun run --filter \u0027*\u0027 dev" else . end' \
+    --arg name "$(tr '[:upper:] ' '[:lower:]-' <<<"$name")" --arg mono "$monorepo" --arg fresh "$fresh"
+  say "package.json has check, fix and test"
 
   add_lines "$dir/.gitignore" "node_modules
 .env*
@@ -218,7 +223,7 @@ verify() {
   no() { echo "  ✘ $1"; fails=$((fails + 1)); }
   check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else no "$1"; fi; }
   cd "$dir"
-  for s in check fix test dev; do check "package.json script: $s" "jq -e '.scripts.$s' package.json"; done
+  for s in check fix test; do check "package.json script: $s" "jq -e '.scripts.$s' package.json"; done
   check "plugin kvnwolf@harness enabled in .claude/settings.json" "jq -e '.enabledPlugins[\"kvnwolf@harness\"] == true and .extraKnownMarketplaces.harness.source.repo == \"kvnwolf/harness\"' .claude/settings.json"
   check "plugin installed for this project (claude plugin install kvnwolf@harness --scope project)" \
     "jq -e --arg p '$dir' '.plugins[\"kvnwolf@harness\"][]? | select(.projectPath == \$p)' ~/.claude/plugins/installed_plugins.json"
