@@ -175,15 +175,18 @@ overlay() {
     say "added DESIGN.md (fill in its Overview)"
   fi
 
-  local tracker="$dir/docs/agents/issue-tracker.md"
+  local tracker="$dir/docs/agents/issue-tracker.md" heading
   if [ -f "$tracker" ]; then
-    if grep -q '^## Roadmap' "$tracker" && grep -q '^## Work found along the way' "$tracker"; then
-      say "kept docs/agents/issue-tracker.md"
-    else
-      # Matt's setup writes the file; our sections go at its end.
-      cat "$tpl/docs/issue-tracker-sections.md" >>"$tracker"
-      say "added Specs and tickets, Roadmap and Work found along the way to docs/agents/issue-tracker.md"
-    fi
+    # Matt's setup writes the file; each of our sections it lacks goes at its end.
+    while IFS= read -r heading; do
+      if grep -qxF "$heading" "$tracker"; then
+        say "kept ${heading#\#\# } in docs/agents/issue-tracker.md"
+      else
+        printf '\n' >>"$tracker"
+        awk -v h="$heading" '$0 == h {on = 1} on && /^## / && $0 != h {exit} on' "$tpl/docs/issue-tracker-sections.md" >>"$tracker"
+        say "added ${heading#\#\# } to docs/agents/issue-tracker.md"
+      fi
+    done < <(grep '^## ' "$tpl/docs/issue-tracker-sections.md")
   else
     say "no docs/agents/issue-tracker.md yet: run /setup-matt-pocock-skills, then overlay again"
   fi
