@@ -113,7 +113,7 @@ overlay() {
   local fresh=""
   [ -f "$dir/package.json" ] || { echo '{}' >"$dir/package.json"; fresh=1; }
   json_edit "$dir/package.json" '
-    .name //= $name | .private //= true | .type //= "module"
+    if $fresh == "1" then .name = $name | .private = true | .type = "module" else . end
     | if $mono == "1" then .workspaces //= ["apps/*", "packages/*"] else . end
     | .scripts.check //= "bun lint --no-script && bun fmt --check --no-script && bun check --no-script"
     | .scripts.fix //= "bun lint --fix --no-script && bun fmt --no-script"
