@@ -225,8 +225,11 @@ verify() {
   cd "$dir"
   for s in check fix test; do check "package.json script: $s" "jq -e '.scripts.$s' package.json"; done
   check "plugin kvnwolf@harness enabled in .claude/settings.json" "jq -e '.enabledPlugins[\"kvnwolf@harness\"] == true and .extraKnownMarketplaces.harness.source.repo == \"kvnwolf/harness\"' .claude/settings.json"
+  # Installed for the main checkout: its worktrees share it.
+  local main
+  main="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
   check "plugin installed for this project (claude plugin install kvnwolf@harness --scope project)" \
-    "jq -e --arg p '$dir' '.plugins[\"kvnwolf@harness\"][]? | select(.projectPath == \$p)' ~/.claude/plugins/installed_plugins.json"
+    "jq -e --arg p '$main' '.plugins[\"kvnwolf@harness\"][]? | select(.projectPath == \$p)' ~/.claude/plugins/installed_plugins.json"
   check "no project-level worktree hooks (the plugin owns them)" "! jq -e '.hooks.WorktreeCreate or .hooks.WorktreeRemove' .claude/settings.json"
   check "no legacy copies of the plugin's hooks and skills" "[ ! -e .claude/hooks/worktree-create.sh ] && [ ! -e .claude/skills/work ] && [ ! -e .claude/skills/continue-roadmap ]"
   check "AGENTS.md, with no {{placeholders}} left" "[ -f AGENTS.md ] && ! grep -q '{{' AGENTS.md"
