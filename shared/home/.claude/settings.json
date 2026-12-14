@@ -44,7 +44,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "claude-fable-5[1m]",
+  "model": "opus[1m]",
   "worktree": {
     "baseRef": "fresh"
   },
@@ -54,13 +54,14 @@
     "padding": 0
   },
   "enabledPlugins": {
-    "dobby@dobby": true,
     "neon@claude-plugins-official": true,
     "vercel@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "ponytail@ponytail": true,
-    "linear@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
+    "linear@claude-plugins-official": false,
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "game-dev@game-dev": true,
+    "unreal-engine-skills-for-claude-code@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -80,6 +81,18 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
+    "game-dev": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/kvnwolf/Developer/github.com/kvnwolf/game-dev"
       }
     },
     "harness": {
