@@ -8,7 +8,7 @@ Free disk space on this Mac. Talk to the user in their language. Nothing is dele
 
 ## 1. Measure
 
-`df -h /` for the free space before. Then the usual suspects, sizes with `du -sh` (in the background when slow):
+**Start by telling the user where the disk stands:** total size, used and free, with the free share as a percentage (`df -k /`; keep the free figure in KB for the final report). Then the usual suspects, sizes with `du -sh` (in the background when slow):
 
 - **Xcode:** `~/Library/Developer/Xcode/DerivedData` (rebuilt on the next build), `~/Library/Developer/Xcode/iOS DeviceSupport` (one folder per iOS version; Xcode copies it again the next time a phone is connected by cable), `~/Library/Developer/CoreSimulator/Devices` (`xcrun simctl delete unavailable` drops devices of runtimes no longer installed).
 - **OrbStack / Docker:** `orb` / `docker system df`: images and stopped containers come back with a pull; **volumes hold data** (local databases) that does not.
@@ -31,4 +31,12 @@ One table, biggest first: what, size, what deleting it costs (rebuilt automatica
 
 Delete only what was picked, the least destructive way that frees the space: `git worktree remove` (then `git branch -D` only for branches whose work is pushed or that the user chose to lose), `xcrun simctl delete`, `docker system prune` without `--volumes` unless volumes were picked, the vendor's uninstaller for apps. Leave OrbStack as running or stopped as it was.
 
-Finish with `df -h /` and the space freed. When the freed space is much less than the sizes suggested (APFS clones, purgeable space not yet released), say that instead of claiming the full amount.
+## 5. Report
+
+Measure again (`df -k /`) and close with a short report:
+
+- **Before → after:** free space at the start and now, each with its share of the disk.
+- **Freed:** the difference, in GB.
+- **What was deleted:** one line per item picked, with the size it showed in step 3; and what was left as it was.
+
+When the freed space is much less than the sizes suggested (APFS clones, purgeable space not yet released, Trash not emptied), say so and why instead of claiming the full amount.
